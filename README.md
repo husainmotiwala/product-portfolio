@@ -1,17 +1,23 @@
 # Husain Motiwala | Product Portfolio
 
-Two hands-on projects in AI-assisted advertising and product discovery. Each project has its own folder with the files, evaluation, and product decisions.
+Personal product work in AI, search, advertising, ranking, experimentation, and commerce. These projects explore how to make AI recommendations useful, explainable, and safe to act on.
 
-[Live portfolio](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/) · [Repository commit history](https://github.com/husainmotiwala/product-portfolio/commits/main/)
+[Live portfolio](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/) · [GitHub commit history](https://github.com/husainmotiwala/product-portfolio/commits/main/)
 
-| Project | What it does | Explore |
-| --- | --- | --- |
-| [AdPilot](adpilot/) | A campaign copilot that screens campaign performance and previews evidence-backed budget changes for human approval. | [Case study](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/adpilot/) · [Evaluation](adpilot/EVALUATION_AND_LEARNING.md) |
-| [Intent-Aware Product Discovery](intent-aware-product-discovery/) | A shopping prototype that separates hard requirements from preferences, then explains its ranked shortlist against a keyword baseline. | [Live demo](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/) · [Code, catalog, and tests](intent-aware-product-discovery/#whats-in-this-repo) |
+## AdPilot
 
-## Project notes
+An AI campaign copilot that screens performance across campaigns and previews evidence-backed budget changes for human approval.
 
-- **AdPilot:** Validated a human-approved budget preview workflow in a synthetic sandbox. Phase 1 screened 1,000 synthetic campaigns, and an offline comparison tested a shortlist that surfaced a meaningful trade-off without increasing model input. This is not a live ad-platform integration or evidence of performance lift. [Phase 1 findings](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/adpilot/evaluation/)
-- **Intent-Aware Product Discovery:** The V2B ranking engine includes a synthetic 42-product catalog and 15 behavior tests. These check ranking and constraint behavior, not shopper outcomes.
+**What I built and tested:** Phase 1 screened 1,000 synthetic campaigns before sending a small shortlist to Gemini. An offline comparison showed that a meaningful either/or budget choice could fit within the same shortlist limit. The prototype is not connected to a live ad platform, and the tests do not establish advertiser impact.
 
-The published portfolio is hosted separately. Its site files are in [`dist/`](dist/); this repository change does not republish the live site.
+[Project files and code](adpilot/) · [Case study](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/adpilot/) · [Evaluation](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/adpilot/evaluation/)
+
+## Intent-Aware Product Discovery
+
+A shopping prototype that turns a natural-language request into an explainable shortlist. It separates hard requirements, such as “under $200” or “must be wireless,” from preferences, such as a better microphone for work calls. The first set determines what qualifies; the second helps rank the matches. If nothing qualifies, the prototype says so instead of quietly relaxing a requirement.
+
+**What I built and tested:** I used a synthetic 42-product headphones catalog to compare intent-aware ranking with a keyword baseline under the same hard constraints. The 15 V2B behavior tests cover constraint adherence, conflicting requests, missing evidence, and no-match cases. They do not establish shopper impact or measured relevance lift.
+
+[Try the live demo](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/) · [Project files](intent-aware-product-discovery/) · [Ranking engine](intent-aware-product-discovery/dist/demo/engine.js) · [Evaluation tests](intent-aware-product-discovery/tests/ranking.test.cjs)
+
+The portfolio site is hosted separately. Its site files remain in [`dist/`](dist/).
