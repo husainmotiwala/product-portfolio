@@ -1,15 +1,17 @@
-# Husain Motiwala — Product Portfolio
+# Husain Motiwala | Product Portfolio
 
-Public portfolio of product leadership work in AI, search, advertising, ranking, and experimentation. The site includes an interactive intent-aware product discovery prototype and high-level professional case studies.
+Two hands-on projects in AI-assisted advertising and product discovery. Each project has its own folder with the files, evaluation, and product decisions.
 
-**Live site:** https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/
+[Live portfolio](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/) · [Repository commit history](https://github.com/husainmotiwala/product-portfolio/commits/main/)
 
-The site is a static HTML project. Open `dist/index.html` locally to browse it. The `dist/` directory contains the publishable pages. The live version is hosted separately at the link above.
+| Project | What it does | Explore |
+| --- | --- | --- |
+| [AdPilot](adpilot/) | A campaign copilot that screens campaign performance and previews evidence-backed budget changes for human approval. | [Case study](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/adpilot/) · [Evaluation](adpilot/EVALUATION_AND_LEARNING.md) |
+| [Intent-Aware Product Discovery](intent-aware-product-discovery/) | A shopping prototype that separates hard requirements from preferences, then explains its ranked shortlist against a keyword baseline. | [Live demo](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/) · [Code, catalog, and tests](intent-aware-product-discovery/#whats-in-this-repo) |
 
-Professional examples are intentionally limited to public-safe summaries. The prototype uses synthetic product data.
+## Project notes
 
-## AdPilot — evidence-driven iteration
+- **AdPilot:** Validated a human-approved budget preview workflow in a synthetic sandbox. Phase 1 screened 1,000 synthetic campaigns, and an offline comparison tested a shortlist that surfaced a meaningful trade-off without increasing model input. This is not a live ad-platform integration or evidence of performance lift. [Phase 1 findings](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/adpilot/evaluation/)
+- **Intent-Aware Product Discovery:** The V2B ranking engine includes a synthetic 42-product catalog and 15 behavior tests. These check ranking and constraint behavior, not shopper outcomes.
 
-[AdPilot case study](dist/adpilot/index.html) · [P0 → P0.5 → P1 design record](adpilot/README.md#why-p0--p05--p1-product-and-architecture-decision) · [Evaluation findings and P1 evaluation plan](adpilot/EVALUATION_AND_LEARNING.md)
-
-The six-campaign synthetic prototype validated a local human-approved workflow (P0). P0.5 agent evaluations exposed both evidence-coverage problems and too many model/tool round trips; an account-wide snapshot improvement is prepared but not yet live-validated. A deterministic screen → evidence shortlist → Gemini deep dive architecture is the **proposed P1**, not a built or measured 1,000-campaign system. The live ChatGPT Site is hosted separately and does not automatically update when GitHub changes.
+The published portfolio is hosted separately. Its site files are in [`dist/`](dist/); this repository change does not republish the live site.
