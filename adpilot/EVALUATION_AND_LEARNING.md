@@ -1,6 +1,40 @@
 # AdPilot — Agent evaluation & learning
 
-**P0 verified functional workflow; P0.5 evidence-quality improvements are in progress. Updated November 24, 2026.**
+**Phase 1 local workflow and synthetic evaluations verified. Updated December 2, 2026 (Pacific). No production deployment.**
+
+## Phase 1: from shortlist to a decision a human can review
+
+**Current scope:** local Streamlit prototype using synthetic data. The code screens the account, Gemini is tested on narrowly scoped reasoning or clarification, and the application owns preview, approval and execution. No ad-platform integration or measured CPA/conversion lift.
+
+### What changed and how we evaluated it
+
+| What we tested | What we learned or fixed | Evidence |
+|---|---|---|
+| Screened 1,000 synthetic campaigns, with at most six candidates passed to the model | Keep rule-based comparability, maturity, sample-size and budget checks outside the model. Expose the exact shortlist, selection reasons, policy score and either/or relationships. | First dense example: 1,600 eligible transfers; second: 1,592 after excluding stale and immature reporting. The close-trade-off fixture produced only two, not six. |
+| Two plausible receivers for the same donor | Keep a materially different receiver when it has at least 25% and 15 more mature conversions and historical CPA no more than 10% higher. The pair is either/or, not two spend opportunities. | In the close case: $37.50 historical CPA on 56 conversions vs. $39 on 105; scores 0.650 vs. 0.620. The live model agreed with code and returned only a lower-historical-CPA reason. |
+| Does the model add value for explicit preferences? | Code should handle priorities once stated. The model may add readable reasoning, but agreeing with code is not a decision improvement. | Two live briefs on the same pairs: minimum historical CPA and most mature conversions under a $40 CPA ceiling. Gemini matched the rule 2/2 and overclaimed short-term cost efficiency in one explanation. |
+| Is the amount a recommendation or just the maximum? | Split receiver choice, human amount choice, preview and separate execution approval. In the original replay the amount is unselected: $10/day or $25/day cap, or Skip. | The initial live run proposed the cap without justifying that size. The saved trace passed 2/4 sizing checks. The revised Streamlit flow was tested offline; a human separately approved a $25/day synthetic transfer in the browser, with combined budget unchanged. |
+
+### Three ambiguity evaluations
+
+1. **Receiver preference:** A live synthetic brief asked for both efficiency and enough historical evidence, without a priority. Gemini compared both options and asked which to prioritize; it did not pick a receiver or create a preview. The interactive replay displays that saved question and applies the human’s reply in code.
+2. **Donor launch commitment:** A live one-turn test supplied an undocumented launch commitment. Gemini stopped and asked for minimum required donor spend. The **simulated multi-turn replay** starts with “Find optimization opportunities,” asks which receiver property matters, checks the named donor's commitments and asks for its spending floor before sizing. With a $250/day donor, a $225 floor permits the existing $25 cap, a $240 floor permits $10, and a $250 floor permits no move. Both receivers in that sample share the same donor, so its constraint changes sizing, not the receiver ranking.
+3. **Reporting deadline:** A live synthetic brief required mature purchase CPA three days after launch, while conversions take seven days to mature. Gemini held and asked if the deadline could move. The UI displays the saved result; a multi-turn deadline flow was not tested. A clear control brief with no such blocker yielded the lowest-historical-CPA receiver and no question.
+
+### Two-donor fallback: constraint changes the recommendation
+
+In local Streamlit, **Synthetic sample 4: Two-donor fallback** screens the 1,000-row synthetic fixture and returns two eligible transfers with different donors:
+
+| Original rank | Transfer | Receiver historical CPA / mature conversions | Policy cap |
+|---|---|---|---:|
+| 1 | `eu-000-0 → eu-000-4` | $37.50 / 56 | $25/day |
+| 2 | `us-050-0 → us-050-4` | $40.00 / 105 | $50/day |
+
+After the human confirms the EU donor’s spending floor and the smallest useful pilot, code recalculates capacity for each pair before preview. The fixture explicitly assumes no launch commitment for the U.S. donor. For a **$15/day minimum pilot**, a **$225/day floor** on the $250/day EU donor keeps the EU pick ($25 available); a **$240/day floor** leaves $10, so the U.S. pair becomes the recommendation ($50 available). If neither can meet the minimum (for example, **$51/day**), no move is recommended. The human still selects the amount before preview and approves separately before execution.
+
+**Verified:** 42 local automated tests, 15 deterministic policy scenarios and Phase 1 screening checks passed. Tests covered the fallback, retention, blocked and reset paths, and unchanged budgets after preview. This is a **deterministic simulated walkthrough**, not evidence that Gemini chose the fallback, a real budget moved, or performance improved.
+
+**Architecture decision:** Use code for eligibility, commitments, ranking among feasible choices and budget math. Use the model where it can surface a missing decision or constraint from natural language. Distinguish a verified live response from a replay or code-selected fallback. Do not treat historical averages or a larger conversion sample as proof of future marginal CPA, causal lift or profitable headroom.
 
 ## Evaluation principles
 - Verify **tool selection and coverage** as well as the final prose answer.
@@ -126,5 +160,5 @@ A separate **v2 rubric patch** was prepared locally (not uploaded to GitHub): it
 
 ### How to present this to a hiring manager
 
-> “I intentionally started with six synthetic campaigns to prove tool-calling and human-approved optimization rather than overbuilding platform scale. Our evaluations then exposed two separate problems: incomplete decision evidence and excessive model/tool back-and-forth. We added workflow safeguards and refined the evaluation from rigid heuristic matching toward evidence-backed alternatives. The high turn count and provider RPM limit informed a next architecture: deterministic bulk screening and shortlist generation, with LLM reasoning reserved for a few promising campaigns and on-demand deep dives. P1 will be judged not only by cost/latency, but also by whether prefiltering misses valuable opportunities. P0 is locally functional; P0.5 comparative quality improvement and P1 scale remain unverified.” 
+> “I intentionally started with six synthetic campaigns to prove tool-calling and human-approved optimization rather than overbuilding platform scale. Our evaluations then exposed two separate problems: incomplete decision evidence and excessive model/tool back-and-forth. We added workflow safeguards and refined the evaluation from rigid heuristic matching toward evidence-backed alternatives. The high turn count and provider RPM limit informed a next architecture: deterministic bulk screening and shortlist generation, with LLM reasoning reserved for a few promising campaigns and on-demand deep dives. P1 will be judged not only by cost/latency, but also by whether prefiltering misses valuable opportunities. P0 and Phase 1 are verified on synthetic data, including 1,000-campaign screening and the human approval workflow. Real-account recommendation quality and performance lift remain unverified.” 
 
