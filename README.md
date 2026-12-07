@@ -20,6 +20,6 @@ A shopping prototype that turns a natural-language request into an explainable s
 
 **Latest V3 headphone pilot:** An embedding model (Gemini in this pilot) returns vectors; code filters, matches, and ranks the products. The provider was chosen for free-tier API access and is not required by the design. On the same 60 synthetic requests, stricter eligibility reduced searches returning any disallowed product from 11/60 to 0/60. The feature-aware semantic ranker returned a useful first result in 42/50 answerable searches after the fix, versus 28/50 for rules only with the same filters. The fresh 30-query follow-up is frozen but unrun.
 
-[Try the V3 replay](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/discovery-replay/) · [Read the V3 evaluation](intent-aware-product-discovery/V3-EVALUATION.md) · [Project files](intent-aware-product-discovery/) · [Try the V2B demo](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/)
+[Try the V3 replay](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/discovery-replay/) · [Read the V3 evaluation](intent-aware-product-discovery/V3-EVALUATION.md) · [Version history](intent-aware-product-discovery/VERSION-HISTORY.md) · [Project files](intent-aware-product-discovery/) · [Try the V2B demo](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/)
 
 The portfolio site is hosted separately. Its site files remain in [`dist/`](dist/).
