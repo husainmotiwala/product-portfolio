@@ -10,7 +10,7 @@ A shopping prototype that turns a natural-language request into a shortlist you 
 
 The synthetic pilot tests whether semantic ranking understands wording that literal rules miss, without relaxing firm requirements. The embedding model (Gemini in this pilot) returns vectors, not recommendations. Code enforces requirements and ranks matches by comparing those vectors. Free-tier API access made Gemini a practical choice, but the design does not depend on it. After fixing eligibility, the feature-aware ranker went from **11/60 to 0/60 searches with any firm-requirement violation** and from **6/10 to 10/10 correct no-result responses** on the same tested queries. It returned a useful first result on **42/50** answerable queries, versus **40/50** for pure semantic and **28/50** for rules only with the same filters. A fresh set of 30 is frozen and not yet run.
 
-[Read the V3 evaluation and follow-up plan](V3-EVALUATION.md) · [Try the public V3 replay](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/discovery-replay/)
+[Version history: V1 through V3](VERSION-HISTORY.md) · [Read the V3 evaluation and follow-up plan](V3-EVALUATION.md) · [Try the public V3 replay](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/discovery-replay/)
 
 The replay is not live semantic search. The code and tests below are the earlier V2B version.
 
