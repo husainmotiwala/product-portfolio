@@ -6,6 +6,14 @@ A shopping prototype that turns a natural-language request into a shortlist you 
 
 **Example:** “Wireless headphones under $200, with a good mic and noise cancellation for commuting.” The budget and connection type can rule out products; the remaining preferences help sort the eligible choices. If nothing fits, the prototype shows a no-match outcome rather than quietly dropping a requirement.
 
+## Latest: V3 semantic headphone pilot
+
+The synthetic pilot tests whether semantic ranking understands wording that literal rules miss, without relaxing firm requirements. After fixing eligibility, the feature-aware ranker went from **11/60 to 0/60 searches with any firm-requirement violation** and from **6/10 to 10/10 correct no-result responses** on the same tested queries. It returned a useful first result on **42/50** answerable queries, versus **40/50** for pure semantic and **28/50** for rules only with the same filters. A fresh set of 30 is frozen and not yet run.
+
+[Read the V3 evaluation and follow-up plan](V3-EVALUATION.md) · [Try the public V3 replay](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/discovery-replay/)
+
+The replay is not live semantic search. The code and tests below are the earlier V2B version.
+
 ## What's in this repo
 
 - [Standalone browser demo](demo/index.html): the public portfolio demo snapshot. Download the file and open it in a browser. It is separate from the recovered V2B ranking engine below.
