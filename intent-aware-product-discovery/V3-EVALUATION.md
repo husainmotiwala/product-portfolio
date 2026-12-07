@@ -2,7 +2,7 @@
 
 [Project overview](README.md) · [Interactive V3 replay](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/discovery-replay/) · [Original V2B demo](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/)
 
-**Decision:** Keep the public demo a replay. Ranking improved in several experiments, but fresh guardrail results blocked rollout. New wording checks improved intent interpretation in the 18-query study; later zero-leak results were replays, not a fresh launch pass. These are synthetic evaluations, not evidence of live shopper behavior, conversion lift, or launch readiness.
+**Decision:** Keep the public demo a replay. Ranking improved in several experiments, but fresh guardrail results blocked rollout. New wording checks improved intent interpretation in the 18-query study, but the subsequent fresh, partly scored launch gate still found leakage and routing errors. These are synthetic evaluations, not evidence of live shopper behavior, conversion lift, or launch readiness.
 
 ## What changed from V2B
 
@@ -89,3 +89,21 @@ For the six preference cases with a verified full match, both rankers found one 
 **A case where the initial guard made eligibility worse:** “Only wired audio will work. I’d prefer that people on my calls don’t hear my desk fan. No more than $94.” The typed model correctly extracted wired as mandatory. The wording guard crossed the quoted sentence boundary, saw the neighboring preference cue, and incorrectly softened the wired requirement. Seven wireless products entered the eligible pool, though none reached the shown top three. A replay of the earlier 24 also exposed an unrecognized direct instruction: “keep it physically open.” The fix tightened sentence boundaries and recognized that open-fit instruction.
 
 **Post-fix regression, not a new blind score:** Replaying the same saved responses on both the 18 and the earlier 24 produced zero candidate-pool leaks and zero wrongly withheld answerable requests. Exact firm fields were 17/18 and 22/24; one 18-case output still made hearing the crew more restrictive than intended by asking specifically for electronic transparency rather than any verified way to hear outside sound. **56 offline checks passed.** Keep the live system off: a separate fresh launch evaluation is needed before considering any rollout.
+
+## Fresh 36-query launch gate: no pass
+
+The launch gate used 36 newly frozen synthetic searches. The extraction evaluation scored 34; two remained unscored after a provider 503, with the retry allowance already used by two timeouts. The scored subset still failed the gate; missing cases do not count as passes.
+
+| Check | Observed |
+| --- | ---: |
+| Queries with a disallowed product anywhere in the guarded eligible pool | 3/34 |
+| Same pool-leak measure, rules only / typed extraction without the wording guard | 14/34 / 1/34 |
+| Answerable queries wrongly withheld | 1 |
+| Expected empty results correctly withheld | 6/9 |
+| Correct response route across scored queries | 29/34 |
+
+The end-to-end test ranked a verified full match first in **9/10** cases and in the top three in **9/10**, counting all ten cases that had a verified full match. The tenth was **unscored because of the provider error**, not a measured ranking miss. Two other cases only had partial matches and are outside that denominator.
+
+**What failed:** The wording guard dropped valid clarification routes for “I can’t confirm whether … CAD or USD yet” and “I’m waiting on approval … $72 or $121.” The extraction also mapped a requirement for three simultaneous devices to ordinary two-device multipoint. The catalog cannot verify three; a two-device capability is not a verified substitute.
+
+**Release decision:** Keep the public replay unchanged. Billing was unchanged. Fix and retest ambiguity routing, unsupported capability distinctions, and provider-failure behavior before inviting anyone to private free-text search. In that limited release, show the interpreted must-haves and preferences, and label partial matches honestly. Do not open public free-text search on these results.
