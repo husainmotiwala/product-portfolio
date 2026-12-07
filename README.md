@@ -18,6 +18,8 @@ A shopping prototype that turns a natural-language request into an explainable s
 
 **What I built and tested:** I used a synthetic 42-product headphones catalog to compare intent-aware ranking with a keyword baseline under the same hard constraints. The 15 V2B behavior tests cover constraint adherence, conflicting requests, missing evidence, and no-match cases. They do not establish shopper impact or measured relevance lift.
 
-[Try the live demo](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/) · [Project files](intent-aware-product-discovery/) · [Ranking engine](intent-aware-product-discovery/dist/demo/engine.js) · [Evaluation tests](intent-aware-product-discovery/tests/ranking.test.cjs)
+**Latest V3 headphone pilot:** On the same 60 synthetic requests, stricter eligibility reduced searches returning any disallowed product from 11/60 to 0/60. The feature-aware semantic ranker returned a useful first result in 42/50 answerable searches after the fix, versus 28/50 for rules only with the same filters. The fresh 30-query follow-up is frozen but unrun.
+
+[Try the V3 replay](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/discovery-replay/) · [Read the V3 evaluation](intent-aware-product-discovery/V3-EVALUATION.md) · [Project files](intent-aware-product-discovery/) · [Try the V2B demo](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/)
 
 The portfolio site is hosted separately. Its site files remain in [`dist/`](dist/).
