@@ -8,7 +8,7 @@
 
 V2B filters explicit requirements and ranks with rules. But a request like “quiet headphones for the train” can miss a literal noise-cancellation trigger, and “hear announcements without taking my headphones off” does not necessarily match a catalog label like “transparency mode.” V3 expanded the synthetic catalog from 42 to 60 products and separated active noise cancellation, transparency, open-ear design, and microphone noise suppression. Unknown attributes stay unknown.
 
-Gemini generates embeddings, not a product list. The prototype embeds listings up front and compares each eligible product with a query embedding. Code enforces eligibility, compares similarity, and produces the shortlist. A narrow feature-aware ranking step uses catalog evidence when the query calls for it. No generative model chooses products or invents a feature. The public replay uses saved examples and makes no model calls.
+The embedding model (Gemini in this pilot) turns listing and query text into vectors, or lists of numbers. I chose it because free-tier API access was available; the design does not depend on Gemini. The prototype embeds the catalog up front and calls the model to embed each query that passes the firm filters. Code enforces eligibility, compares the query vector with eligible product vectors, then ranks the matches and produces the shortlist. A narrow feature-aware ranking step uses catalog evidence when the query calls for it. No generative model chooses products or invents a feature. The public replay uses saved examples and makes no model calls.
 
 ## What broke in the first 60-query run
 
@@ -32,7 +32,7 @@ The query labels, catalog, embedding model, and ranking logic were held fixed. O
 | Useful slots across the top three | 120/150 | 127/150 |
 | Answerable requests incorrectly withheld | 0/50 | 0/50 |
 
-On the repaired filter, useful first results were **28/50 rules only**, **40/50 semantic**, and **42/50 feature-aware semantic**. All three returned zero observed firm-requirement violations, because the guardrails are shared. Semantic ranking had the largest effect; targeted feature ranking added two first-result wins beyond it on this set. The regression used 50 free-tier query embeddings, skipped the ten filtered no-result cases, and passed 31 offline tests. The public demo and billing were unchanged.
+On the repaired filter, useful first results were **28/50 rules only**, **40/50 semantic**, and **42/50 feature-aware semantic**. All three returned zero observed firm-requirement violations, because the guardrails are shared. Semantic ranking had the largest effect; targeted feature ranking added two first-result wins beyond it on this set. The regression used 50 free-tier embedding model calls for queries, skipped the ten filtered no-result cases, and passed 31 offline tests. The public demo and billing were unchanged.
 
 For provenance, the 60-case label hash is `f6ae63079aa8de232d20bc8e9456e9fbe64afb20b30320450209580a7027c0b7`; the shared catalog hash is `9d8c3685c6880e9ad357445462600dc9efec5d31e60316facf49555ab7330f69` (SHA-256).
 
