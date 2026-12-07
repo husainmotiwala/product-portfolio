@@ -107,3 +107,16 @@ The end-to-end test ranked a verified full match first in **9/10** cases and in 
 **What failed:** The wording guard dropped valid clarification routes for “I can’t confirm whether … CAD or USD yet” and “I’m waiting on approval … $72 or $121.” The extraction also mapped a requirement for three simultaneous devices to ordinary two-device multipoint. The catalog cannot verify three; a two-device capability is not a verified substitute.
 
 **Release decision:** Keep the public replay unchanged. Billing was unchanged. Fix and retest ambiguity routing, unsupported capability distinctions, and provider-failure behavior before inviting anyone to private free-text search. In that limited release, show the interpreted must-haves and preferences, and label partial matches honestly. Do not open public free-text search on these results.
+
+## Launch-gate remediation: saved-response regression
+
+After the fresh launch gate failed, I fixed four interpretation and validation paths:
+
+- Keep genuine clarification requests when the currency or amount is unresolved.
+- Do not treat ordinary two-device multipoint as evidence for three or more simultaneous devices.
+- Read “cordless whenever possible; a cable is acceptable” as allowing either connection, not a wireless-only requirement.
+- Recover a malformed evidence quote only when it can be uniquely re-anchored to verbatim wording in one sentence. Otherwise, do not treat the quote as verified evidence.
+
+On the **34 scored saved responses**, the revised code returned the expected response type in **34/34**, with **zero disallowed candidate pools** and **zero wrongly withheld answerable searches**. Replaying the earlier 18- and 24-case response sets also produced no candidate leaks, false withholding, or incorrect response types. **62 offline tests passed.**
+
+This is a regression check, not new launch evidence. The two unavailable model outputs remain unscored, no new live model calls were made, and the public replay is unchanged.
