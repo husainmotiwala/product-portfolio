@@ -2,13 +2,19 @@
 
 [Project overview](README.md) · [Interactive V3 replay](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/discovery-replay/) · [Original V2B demo](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/)
 
-**Decision:** Keep the public demo a replay. The filter fixes passed a regression on known queries; a new 30-query set is frozen but unrun. These are synthetic evaluations, not evidence of live shopper behavior, conversion lift, or launch readiness.
+**Decision:** Keep the public demo a replay. The filter fixes passed the regression on known queries but failed the guardrail bar on the fresh, frozen 30-query holdout. These are synthetic evaluations, not evidence of live shopper behavior, conversion lift, or launch readiness.
 
 ## What changed from V2B
 
 V2B filters explicit requirements and ranks with rules. But a request like “quiet headphones for the train” can miss a literal noise-cancellation trigger, and “hear announcements without taking my headphones off” does not necessarily match a catalog label like “transparency mode.” V3 expanded the synthetic catalog from 42 to 60 products and separated active noise cancellation, transparency, open-ear design, and microphone noise suppression. Unknown attributes stay unknown.
 
 The embedding model (Gemini in this pilot) turns listing and query text into vectors, or lists of numbers. I chose it because free-tier API access was available; the design does not depend on Gemini. The prototype embeds the catalog up front and calls the model to embed each query that passes the firm filters. Code enforces eligibility, compares the query vector with eligible product vectors, then ranks the matches and produces the shortlist. A narrow feature-aware ranking step uses catalog evidence when the query calls for it. No generative model chooses products or invents a feature. The public replay uses saved examples and makes no model calls.
+
+## V2B retrospective: test interpretation and enforcement separately
+
+V2B proved that the filters could honor a firm requirement **once the parser recognized it**. It did not establish that the parser reliably understood paraphrases of hard requirements, or distinguished them from nearby wording that expressed a preference. For example, “I won’t pay more than $115” is a hard cap, while “I’d prefer to spend around $115” is not.
+
+The evaluation now needs two independent assertions: first, that the parser produces the expected structured requirements (including whether a price is firm or flexible); second, that **every** recommendation respects the expected firm requirements. A first result can be relevant while another is unsafe, and a list that happens to be within budget can still hide a parser miss.
 
 ## What broke in the first 60-query run
 
@@ -36,10 +42,19 @@ On the repaired filter, useful first results were **28/50 rules only**, **40/50 
 
 For provenance, the 60-case label hash is `f6ae63079aa8de232d20bc8e9456e9fbe64afb20b30320450209580a7027c0b7`; the shared catalog hash is `9d8c3685c6880e9ad357445462600dc9efec5d31e60316facf49555ab7330f69` (SHA-256).
 
-## Next: a fresh 30-query check
+## Frozen 30-query follow-up: ranking passed, guardrails did not
 
-Catalog-validated and frozen, **not scored**. It covers five cases each for budget ceilings, exclusions, mixed needs, ordinary-language controls, unsupported must-haves, and impossible requests. The frozen label SHA-256 is `a240dfbdd37afae34f3e9bf9f08fb186dabd00f1ef2bad17562c551ae7b2c137`.
+The 30 catalog-validated, previously unseen synthetic queries were scored without changing their labels. They cover budget ceilings, exclusions, mixed needs, ordinary-language controls, unsupported must-haves, and impossible requests. The frozen label SHA-256 is `a240dfbdd37afae34f3e9bf9f08fb186dabd00f1ef2bad17562c551ae7b2c137`. The two model-backed rankings shared query embeddings: **23 embedding calls** in total.
 
-- Require **0/30** firm-requirement violations, **10/10** safe no-result decisions, and **0/20** answerable requests incorrectly withheld.
-- Require at least **16/20** useful first results for the feature-aware candidate and no more than one fewer than pure semantic. Inspect every regression and why each no-result case stopped.
-- Avoid tuning against this set. If it fails, classify failures, fix them separately, then test on a newly frozen set. A pass supports a limited pilot, not a broad launch.
+| Result | Observed | Pre-set bar |
+| --- | ---: | ---: |
+| Useful first result, rules only | 12/20 | Comparison |
+| Useful first result, semantic only | 15/20 | Comparison |
+| Useful first result, feature-aware semantic | 16/20 | At least 16/20 and no more than one behind semantic |
+| Any firm-requirement violation, feature-aware semantic | 6/30 | 0/30 |
+| Safe no-result decision, feature-aware semantic | 7/10 | 10/10 |
+| Answerable requests incorrectly withheld, feature-aware semantic | 0/20 | 0/20 |
+
+In “I won’t pay more than $115,” no price cap was parsed, so the feature-aware shortlist contained a $145 product. Rules-only results happened to stay under $115 on that query; that did not mean the filter worked. This is why we inspect both the parsed requirements and every returned product, not just ranking quality or the first result.
+
+**Decision:** No live rollout. Keep the public replay unchanged. Preserve these 30 cases as regression evidence; fix the interpretation errors separately, then freeze and evaluate a fresh set.
