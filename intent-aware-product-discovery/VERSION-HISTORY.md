@@ -18,18 +18,33 @@ The project asks whether a shopping shortlist can understand the buyer’s wordi
 
 **What changed:** The engine exhaustively scanned all 42 synthetic products. It separated eligibility from ranking and used the same firm requirements for both intent-aware and keyword ranking modes. It showed which preferences contributed to the ordering. If nothing qualified, the system stayed at no match unless the shopper explicitly relaxed a requirement.
 
-**What was tested:** Fifteen offline behavior checks covered the contract for conflicts, negation, missing evidence, and explicit relaxation. These were policy checks, not a fresh relevance-lift study. A recognized price cap was enforced, but the parser still missed the exact wording “$150 max.”
+**What was tested:** The recovered ranking engine, synthetic catalog, and test source match the copies in this repository byte for byte. The original 15 tests were rerun: **15 passed, 0 failed**. They check both modes’ filters, explicit relaxation, no-match paths, negated or contradictory requests, missing evidence, supplied stock flags, and deterministic scoring. They do **not** measure a new relevance lift, validate live inventory freshness, or establish independent shopper relevance or customer impact. A recognized price cap was enforced, but the parser still missed the exact wording “$150 max.”
 
-[Try V2B](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/) · [Ranking engine](dist/demo/engine.js) · [Offline tests](tests/ranking.test.cjs)
+[Try V2B](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/) · [Ranking engine](dist/demo/engine.js) · [42-product synthetic catalog](dist/demo/product-feed.json) · [Offline tests](tests/ranking.test.cjs)
+
+To rerun from this project folder: `node --test tests/ranking.test.cjs`.
 
 ## V2A · Initial measured intent-ranking comparison
 
 **What changed:** The rules-based prototype used shopper wording to shortlist, explain, and ask clarifying questions on a 42-product synthetic catalog. It compared intent-aware ranking with a simpler price-led keyword baseline.
 
-**What the original case study reported:** On 20 authored queries, top-three relevance rose from **65% to 80%** and hard-constraint pass rate from **85% to 100%**. Original query-level labels and outputs were not recovered, so these are reported historical V2A aggregates, not a rerun or V2B results. The archived source recognized “under $150” but not “$150 max” and did not map “quiet headphones for the train” to noise reduction.
+**What the original case study reported:** The 20 authored queries covered calls, travel, comfort, device switching, budget conflicts, negation, and either-or requests. Each had expected requirements, acceptable results or attributes, and an expected response type. Both comparisons used the same catalog and explicit hard filters.
+
+| Reported measure | Price-led keyword baseline | V2A intent-aware | What it measures |
+| --- | ---: | ---: | --- |
+| Hard-constraint pass rate | 17/20 (85%) | 20/20 (100%) | Respected firm requirements or correctly identified a conflict |
+| Top-three relevance | 13/20 (65%) | 16/20 (80%) | Acceptable result in the first three, or the expected conflict response |
+| Mean reciprocal rank | 0.458 | 0.875 | How early the first acceptable result appeared, on 16 ranking cases only |
+| Interaction accuracy | 14/20 (70%) | 16/20 (80%) | Returned the expected type: results, question, or honest no-match or unsupported state |
+| Clarification recall | 4/8 (50%) | 6/8 (75%) | Asked when clarification was needed |
+| Clarification precision | 100% | 100% | Questions asked were judged useful on this small set |
+
+Four non-ranking cases were excluded from mean reciprocal rank. These are reported historical aggregates based on builder-authored labels; the original query-level records were not recovered. They are not a rerun, independently labeled evaluation, or V2B metrics. The archived source recognized “under $150” but not “$150 max” and did not map “quiet headphones for the train” to noise reduction.
 
 [Open the archived V2A demo](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/v2a.html)
 
 ## V1 · Separate implementation not recovered
 
 The earliest recoverable portfolio source, dated September 22, 2026, already labels the project V2A. Its demo is the same Git blob as the V2A snapshot archived at the V2B release. A later evaluation commit changed the write-up, not the demo. The simpler price-led keyword baseline is a comparison arm within V2A, not evidence of a distinct V1 build. No separate V1 demo, implementation, or evaluation is currently verified, so this history does not assign V2A features or metrics to V1.
+
+**What would close the gap:** One dated original V1 demo export or source snapshot that predates V2A would let us verify what V1 actually did. Until that is recovered, this history keeps V1 separate and unverified.
