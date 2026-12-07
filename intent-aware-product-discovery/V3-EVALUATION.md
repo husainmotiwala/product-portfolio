@@ -2,7 +2,7 @@
 
 [Project overview](README.md) · [Interactive V3 replay](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/discovery-replay/) · [Original V2B demo](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/demo/)
 
-**Decision:** Keep the public demo a replay. The filter fixes passed the regression on known queries but failed the guardrail bar on the fresh, frozen 30-query holdout. These are synthetic evaluations, not evidence of live shopper behavior, conversion lift, or launch readiness.
+**Decision:** Keep the public demo a replay. Ranking improved in several experiments, but fresh guardrail results blocked rollout. New wording checks improved intent interpretation in the 18-query study; later zero-leak results were replays, not a fresh launch pass. These are synthetic evaluations, not evidence of live shopper behavior, conversion lift, or launch readiness.
 
 ## What changed from V2B
 
@@ -58,3 +58,34 @@ The 30 catalog-validated, previously unseen synthetic queries were scored withou
 In “I won’t pay more than $115,” no price cap was parsed, so the feature-aware shortlist contained a $145 product. Rules-only results happened to stay under $115 on that query; that did not mean the filter worked. This is why we inspect both the parsed requirements and every returned product, not just ranking quality or the first result.
 
 **Decision:** No live rollout. Keep the public replay unchanged. Preserve these 30 cases as regression evidence; fix the interpretation errors separately, then freeze and evaluate a fresh set.
+
+## Next diagnostics: did we read the buyer correctly, and did we rank the right product?
+
+These were separate frozen synthetic samples. Scores on different samples are not direct before-and-after comparisons.
+
+- **Fresh 60-query launch gate:** Fixing the previously observed parser misses did not generalize. Feature-aware search ranked a useful product first on 32/40 answerable queries, but only 34/40 had a useful top-three result (target 36/40). It showed a disallowed product on 12/60 queries and correctly withheld 14/20 expected no-results. The shared parser missed or misread at least one labeled requirement on 17/60. No launch.
+- **33-query extraction diagnostic:** Rules exactly matched firm requirements on 15/33; model-assisted extraction with validation and code enforcement reached 28/33. Cases with a disallowed candidate anywhere in the pool fell from 11/33 to 0/33. But malformed outputs sometimes caused safe withholding rather than a correct interpretation. With eligibility held fixed, model preferences plus catalog-backed ranking found a complete match first in 7/7 mixed cases versus 2/7 for the existing feature-aware ranker.
+- **24-query typed retest:** Exact firm fields improved from 6/24 with rules to 15/24 with typed extraction; disallowed pools went from 7/24 to 0/24; wrongly withheld answerable searches fell from 7/18 to 2/18. Yet the typed model still added at least one unsupported firm field in 9/24 cases versus 7/24 with rules, and the precommitted launch screen failed. In a separate same-pool ranking check, the first result was a verified full match in 5/8 versus 0/8 for the existing ranker. The ninth mixed case had no verified complete catalog match.
+
+## Latest intent-strength evaluation: exact examples from the frozen 18
+
+The model identifies the intended feature and proposes whether it is firm or optional. A wording guard checks evidence for obligation in the same clause. **Code** enforces accepted requirements and ranks using verified catalog features; the model never declares a product eligible. Preferences remain eligible for ranking even when they are not strong enough to exclude products.
+
+| Same 18 typed responses | Without wording guard | With initial wording guard |
+| --- | ---: | ---: |
+| Exact firm fields | 12/18 | 16/18 |
+| Answerable requests wrongly withheld | 3/14 | 0/14 |
+| Correctly withheld expected empty result | 4/4 | 4/4 |
+| Searches with a disallowed candidate anywhere in the pool | 0/18 | 1/18 |
+
+For the six preference cases with a verified full match, both rankers found one in the top three on 6/6. With eligibility held fixed, the new ranker put the match first in **6/6**, up from **3/6** with the prior feature-aware ranker. That measures ordering, not eligibility. A seventh mixed case lacked a fully verified match and is not in that denominator.
+
+| Exact synthetic shopper query | Prior #1 | New #1 and why |
+| --- | --- | --- |
+| “I’d like to cut the steady ferry rumble and be able to hear the crew over the PA. Hard cap $125.” | Team Desk Cable ($69): mic noise suppression, but neither listening noise cancellation nor transparency was verified. | Transit Fit 99 ($99): catalog verifies both listening noise cancellation and transparency. The two listening features are preferences here; $125 is a firm cap. |
+| “Cutting steady ferry rumble is a must. I’d also like to hear the crew over the PA. Hard cap $125.” | Terminal Wired ANC ($124): strong noise cancellation, but no transparency. | Transit Fit 99 ($99): meets the firm noise-cancellation requirement and also the separate awareness preference. Both results respect the price cap. |
+| “For calls, I’d like clear outgoing speech and light pressure on my ears. Price limit $128.” | Team Desk Cable ($69): mic evidence, but the relevant comfort evidence is unknown. | StudioWire 100 ($69): catalog verifies both the mic feature and high synthetic comfort. |
+
+**A case where the initial guard made eligibility worse:** “Only wired audio will work. I’d prefer that people on my calls don’t hear my desk fan. No more than $94.” The typed model correctly extracted wired as mandatory. The wording guard crossed the quoted sentence boundary, saw the neighboring preference cue, and incorrectly softened the wired requirement. Seven wireless products entered the eligible pool, though none reached the shown top three. A replay of the earlier 24 also exposed an unrecognized direct instruction: “keep it physically open.” The fix tightened sentence boundaries and recognized that open-fit instruction.
+
+**Post-fix regression, not a new blind score:** Replaying the same saved responses on both the 18 and the earlier 24 produced zero candidate-pool leaks and zero wrongly withheld answerable requests. Exact firm fields were 17/18 and 22/24; one 18-case output still made hearing the crew more restrictive than intended by asking specifically for electronic transparency rather than any verified way to hear outside sound. **56 offline checks passed.** Keep the live system off: a separate fresh launch evaluation is needed before considering any rollout.
