@@ -12,6 +12,8 @@ The synthetic pilot tests whether semantic ranking understands wording that lite
 
 [Version history: V1 through V3](VERSION-HISTORY.md) · [Read the V3 evaluation and follow-up plan](V3-EVALUATION.md) · [Try the public V3 replay](https://husain-motiwala-product-portfolio.husain-im13.chatgpt.site/discovery-replay/)
 
+**Private preview update:** Four targeted live budget checks behaved as expected. This is not a broad launch-gate pass; the next step is a planned five-person feedback round. [See the live checks and what is still pending](V3-EVALUATION.md#private-preview-four-fresh-budget-checks).
+
 The replay is not live semantic search. The code and tests below are the earlier V2B version.
 
 ## What's in this repo
