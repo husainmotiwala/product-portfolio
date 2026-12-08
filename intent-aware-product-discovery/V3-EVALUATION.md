@@ -120,3 +120,18 @@ After the fresh launch gate failed, I fixed four interpretation and validation p
 On the **34 scored saved responses**, the revised code returned the expected response type in **34/34**, with **zero disallowed candidate pools** and **zero wrongly withheld answerable searches**. Replaying the earlier 18- and 24-case response sets also produced no candidate leaks, false withholding, or incorrect response types. **62 offline tests passed.**
 
 This is a regression check, not new launch evidence. The two unavailable model outputs remain unscored, no new live model calls were made, and the public replay is unchanged.
+
+## Private preview: four fresh budget checks
+
+After restarting the private preview, I ran four live checks against the synthetic catalog. When two ceilings were still pending, the preview used the lower amount as a provisional cap, not a confirmed budget. It asked about unresolved currency rather than guessing and did not silently use a higher pending budget when the lower one produced no match.
+
+| Shopper scenario | Observed response |
+| --- | --- |
+| $82.50 or $126 pending | Enforced $82.50 provisionally. Thirteen products qualified; the three displayed prices were $69, $69 and $39. |
+| $146 or $99 pending | Enforced $99 provisionally. Twenty-three products qualified; the three displayed prices were $99, $99 and $69. |
+| USD or CAD not confirmed | Asked which currency to use and showed no products. |
+| $17 or $95 pending, wired only | Returned no match under the $17 provisional ceiling rather than using $95. |
+
+The earlier offline run passed **83 tests**. These four live checks exercise specific budget behaviors; they are **not** a fresh pass on the broader launch gate. The public site remains a saved replay, not live search.
+
+**Next step:** Recruit five people for a small qualitative feedback round, then give them an invite-only preview once the hosted link and feedback collection are ready. Outreach has not been sent and awaits approval. No public live deployment.
