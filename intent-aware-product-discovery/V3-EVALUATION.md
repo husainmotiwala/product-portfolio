@@ -135,3 +135,27 @@ After restarting the private preview, I ran four live checks against the synthet
 The earlier offline run passed **83 tests**. These four live checks exercise specific budget behaviors; they are **not** a fresh pass on the broader launch gate. The public site remains a saved replay, not live search.
 
 **Next step:** Recruit five people for a small qualitative feedback round, then give them an invite-only preview once the hosted link and feedback collection are ready. Outreach has not been sent and awaits approval. No public live deployment.
+
+## V3 walkthrough: from a shopping request to a ranked shortlist
+
+Suppose the shopper says, “Headphones under $150 so I can hear gate announcements.”
+
+1. **Interpret the request.** In the private V3 preview, a Flash-Lite model can propose structured must-haves and preferences, with quotes from the shopper’s wording as evidence. A quote is a checkable clue, not proof that the model classified the intent correctly. Code validates the proposed fields and the evidence before using them.
+2. **Decide what is eligible.** Code applies accepted hard requirements to the catalog. The $189 product is out regardless of how similar its description is. If the shopper makes an attribute mandatory, missing catalog evidence does not count as a match. If a necessary detail needs clarification or no product is eligible, the preview does not request a query embedding for ranking.
+3. **Find and order the remaining matches.** A separate embedding model (Gemini Embedding in this pilot) converts the query to a vector once when ranking is needed. The catalog vectors are prepared ahead of time. Code compares the query vector against the eligible products’ saved vectors, with no per-product model calls. The feature-aware ranker can reorder matches using catalog evidence for the shopper’s preferences. It cannot bring an excluded product back.
+
+### Toy cosine example
+
+These two-dimensional, unit-length vectors illustrate the math. The actual pilot uses 256 dimensions; these are not real embeddings or product scores. For unit-length vectors, cosine similarity is the sum of the pairwise products.
+
+| Item | Toy vector | Toy comparison to query `[0.8, 0.6]` |
+| --- | --- | --- |
+| $189 headphones | Not needed | Excluded by the $150 limit before ranking |
+| $110 headphones with transparency | `[0.6, 0.8]` | `0.8 × 0.6 + 0.6 × 0.8 = 0.96` |
+| $90 noise-blocking headphones | `[1, 0]` | `0.8 × 1 + 0.6 × 0 = 0.80` |
+
+In this example, semantic similarity puts the transparency product ahead of the noise-blocking product even when the shopper never says “transparency.” **0.96 is similarity, not 96% confidence** that the result is right or that a feature is present. Verified product facts determine whether a firm feature requirement is met. The small pilot scans the catalog exhaustively: what improved was finding useful matches near the top, not the number of products scanned. We did not separately measure retrieval recall or production lift.
+
+### How I evaluated the pieces
+
+In the ranking comparisons, rules-only, semantic-only, and feature-aware ranking saw the same test queries and catalog, with shared eligibility where the goal was to isolate ranking. Separate interpretation and end-to-end runs tested whether a different parser or combined pipeline changed the outcome. I checked the structured interpretation, whether **any** disallowed item entered the eligible pool, usefulness at rank one and in the top three, and whether clarification or no match was returned when appropriate. Those tests answer different questions, use different samples where noted, and did not all pass. The public portfolio remains a saved replay.
